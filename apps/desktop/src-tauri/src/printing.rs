@@ -526,7 +526,7 @@ fn print_pdf_blocking(opts: PrintJobOptions) -> Result<u32, String> {
         let _ = (
             selected_pages,
             copies,
-            dpi,
+            opts.dpi,
             orientation,
             scale_mode,
             scale_percent,
