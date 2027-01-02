@@ -76,6 +76,21 @@ jobs:
       - name: Initialize Tauri Android project
         working-directory: apps/desktop/src-tauri
         run: cargo tauri android init --ci
+      - name: Install Android document import bridge
+        working-directory: apps/desktop/src-tauri
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAIN_ACTIVITY="$(find gen/android/app/src/main/java -name 'MainActivity.kt' -print -quit)"
+          if [ -z "$MAIN_ACTIVITY" ]; then
+            echo "::error::Could not locate generated Tauri MainActivity.kt"
+            exit 1
+          fi
+          PACKAGE="$(sed -n 's/^package[[:space:]]\+//p' "$MAIN_ACTIVITY" | head -n1 | tr -d '\r')"
+          PACKAGE_DIR="gen/android/app/src/main/java/${PACKAGE//./\/}"
+          mkdir -p "$PACKAGE_DIR"
+          cp android/PaperbatFileImportPlugin.kt "$PACKAGE_DIR/PaperbatFileImportPlugin.kt"
+          ls -la "$PACKAGE_DIR"
       - name: Build Paperbat Android APK (arm64)
         working-directory: apps/desktop/src-tauri
         env:
